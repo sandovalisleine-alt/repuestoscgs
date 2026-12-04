@@ -44,3 +44,55 @@ div[class*="netlify-"] {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+/* Ajustes exclusivos para teléfonos (no afecta la vista en computadora) */
+@media (max-width: 768px) {
+
+  /* 1. Banner de Oferta Imperdible: apilar imagen arriba y texto abajo */
+  .banner-oferta, 
+  .hero-oferta {
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 24px 16px !important;
+    gap: 16px !important;
+  }
+
+  .banner-oferta img,
+  .hero-oferta img {
+    width: 140px !important;
+    max-width: 60% !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }
+
+  /* 2. Sección "Trabajamos con las mejores marcas": pasar de 4 columnas a 2x2 */
+  .marcas-grid,
+  .brands-container {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+    padding: 0 16px !important;
+  }
+
+  .marca-card,
+  .brand-item {
+    width: 100% !important;
+    min-height: 80px !important;
+    padding: 14px !important;
+    border-radius: 14px !important;
+  }
+
+  .marca-card img,
+  .brand-item img {
+    max-width: 110px !important;
+    max-height: 45px !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  /* 3. Extra: ajustar el texto del buscador para que no se corte al final */
+  input[type="search"],
+  input[type="text"] {
+    font-size: 14px !important;
+  }
+}
