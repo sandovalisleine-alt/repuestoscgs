@@ -293,7 +293,7 @@
     <!-- CARRUSEL DE MARCAS DINÁMICO -->
     <section
       id="sec-carrusel-marcas"
-      class="hidden py-16 bg-zinc-900 border-t border-b border-zinc-800 overflow-hidden my-12"
+      class="hidden py-12 md:py-16 bg-zinc-900 border-t border-b border-zinc-800 overflow-hidden my-8 md:my-12"
     >
       <div class="max-w-7xl mx-auto px-4 mb-8 text-center">
         <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest">
@@ -304,20 +304,20 @@
       <div class="relative w-full overflow-hidden">
         <!-- Sombras laterales para difuminar bordes -->
         <div
-          class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-zinc-900 to-transparent z-10 pointer-events-none"
+          class="absolute left-0 top-0 bottom-0 w-10 md:w-24 bg-gradient-to-r from-zinc-900 to-transparent z-10 pointer-events-none"
         ></div>
         <div
-          class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-zinc-900 to-transparent z-10 pointer-events-none"
+          class="absolute right-0 top-0 bottom-0 w-10 md:w-24 bg-gradient-to-l from-zinc-900 to-transparent z-10 pointer-events-none"
         ></div>
 
-        <div class="animate-scroll-logos items-center gap-12 sm:gap-16">
+        <div class="animate-scroll-logos flex items-center gap-6 md:gap-16 w-max">
           <div
             id="carrusel-marcas-tanda1"
-            class="flex items-center justify-around gap-12 sm:gap-16 shrink-0 w-1/2"
+            class="flex items-center gap-6 md:gap-16 shrink-0 min-w-max"
           ></div>
           <div
             id="carrusel-marcas-tanda2"
-            class="flex items-center justify-around gap-12 sm:gap-16 shrink-0 w-1/2"
+            class="flex items-center gap-6 md:gap-16 shrink-0 min-w-max"
           ></div>
         </div>
       </div>
