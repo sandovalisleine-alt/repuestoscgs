@@ -113,17 +113,13 @@ function renderizarCarrusel() {
   promocionesGlobales.forEach((promo, idx) => {
     const esActivo = idx === indexPromo ? 'opacity-100 z-10' : 'opacity-0 z-0';
     contenedorSlides.innerHTML += `
-      <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out ${esActivo} flex items-center justify-between bg-black">
-        
-        <!-- Afiche/Imagen subida con escalado automático -->
-        <div class="w-full h-full flex items-center justify-center p-2">
+      <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out ${esActivo} flex flex-col md:flex-row items-center justify-between bg-black">
+        <div class="w-full h-52 md:h-full flex items-center justify-center p-3 md:p-2">
           <img src="${promo.imagen}" alt="${promo.titulo}" class="max-h-full max-w-full object-contain rounded-xl">
         </div>
-        
-        <!-- Información promocional -->
-        <div class="relative z-10 p-6 sm:p-8 max-w-xs shrink-0 flex flex-col justify-center">
+        <div class="relative z-10 w-full md:w-auto px-5 pb-5 pt-1 md:p-8 md:max-w-xs shrink-0 flex flex-col justify-center">
           <span class="bg-white text-black text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider w-fit">${promo.tag}</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2 leading-tight">${promo.titulo}</h2>
+          <h2 class="text-lg sm:text-xl md:text-2xl font-extrabold text-white mt-2 leading-tight">${promo.titulo}</h2>
           <p class="text-zinc-400 text-xs mt-1">${promo.descripcion || ''}</p>
           <button 
             onclick="consultarProducto('Promoción: ${promo.titulo}')" 
@@ -132,7 +128,6 @@ function renderizarCarrusel() {
             <i class="fa-brands fa-whatsapp text-sm"></i> ${promo.boton}
           </button>
         </div>
-
       </div>
     `;
   });
