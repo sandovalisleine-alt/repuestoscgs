@@ -72,7 +72,7 @@
       
       <!-- Formulario de Repuestos -->
       <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl h-fit shadow-xl">
-        <h3 class="font-bold text-lg border-b border-zinc-800 pb-3 mb-4 flex items-center gap-2">
+        <h3 id="titulo-form-producto" class="font-bold text-lg border-b border-zinc-800 pb-3 mb-4 flex items-center gap-2">
           <i class="fa-solid fa-plus text-green-500"></i> Agregar Nuevo Repuesto
         </h3>
         
@@ -120,7 +120,7 @@
 
           <!-- BOTÓN SUBIR IMAGEN -->
           <div>
-            <label class="block font-semibold mb-1 text-zinc-300">Foto del Repuesto *</label>
+            <label id="label-p-file" class="block font-semibold mb-1 text-zinc-300">Foto del Repuesto *</label>
             <input 
               type="file" 
               id="p-file" 
@@ -130,9 +130,14 @@
             >
           </div>
 
-          <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition text-sm mt-2">
-            Guardar Repuesto
-          </button>
+          <div class="flex gap-2 mt-2">
+            <button type="submit" id="btn-submit-producto" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition text-sm">
+              Guardar Repuesto
+            </button>
+            <button type="button" id="btn-cancelar-producto" onclick="cancelarEdicionProducto()" class="hidden bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold px-4 py-3 rounded-xl transition text-sm">
+              Cancelar
+            </button>
+          </div>
         </form>
       </div>
 
@@ -157,7 +162,7 @@
       
       <!-- Formulario Promociones -->
       <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl h-fit shadow-xl">
-        <h3 class="font-bold text-lg border-b border-zinc-800 pb-3 mb-4 flex items-center gap-2 text-yellow-500">
+        <h3 id="titulo-form-promo" class="font-bold text-lg border-b border-zinc-800 pb-3 mb-4 flex items-center gap-2 text-yellow-500">
           <i class="fa-solid fa-plus"></i> Nueva Promo para Carrusel
         </h3>
         
@@ -184,7 +189,7 @@
 
           <!-- BOTÓN SUBIR IMAGEN BANNER -->
           <div>
-            <label class="block font-semibold mb-1 text-zinc-300">Imagen de Fondo *</label>
+            <label id="label-promo-file" class="block font-semibold mb-1 text-zinc-300">Imagen de Fondo *</label>
             <input 
               type="file" 
               id="promo-file" 
@@ -194,9 +199,14 @@
             >
           </div>
 
-          <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-3 rounded-xl transition text-sm mt-2">
-            Guardar Promo en Carrusel
-          </button>
+          <div class="flex gap-2 mt-2">
+            <button type="submit" id="btn-submit-promo" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-3 rounded-xl transition text-sm">
+              Guardar Promo en Carrusel
+            </button>
+            <button type="button" id="btn-cancelar-promo" onclick="cancelarEdicionPromo()" class="hidden bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold px-4 py-3 rounded-xl transition text-sm">
+              Cancelar
+            </button>
+          </div>
         </form>
       </div>
 
@@ -221,7 +231,7 @@
       
       <!-- Formulario Marcas -->
       <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl h-fit shadow-xl">
-        <h3 class="font-bold text-lg border-b border-zinc-800 pb-3 mb-4 flex items-center gap-2 text-yellow-500">
+        <h3 id="titulo-form-marca" class="font-bold text-lg border-b border-zinc-800 pb-3 mb-4 flex items-center gap-2 text-yellow-500">
           <i class="fa-solid fa-plus"></i> Nueva Marca / Logo
         </h3>
         
@@ -232,7 +242,7 @@
           </div>
 
           <div>
-            <label class="block font-semibold mb-1 text-zinc-300">Logo / Imagen *</label>
+            <label id="label-marca-file" class="block font-semibold mb-1 text-zinc-300">Logo / Imagen *</label>
             <input 
               type="file" 
               id="marca-file" 
@@ -242,9 +252,14 @@
             >
           </div>
 
-          <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-3 rounded-xl transition text-sm mt-2">
-            Guardar Logo de Marca
-          </button>
+          <div class="flex gap-2 mt-2">
+            <button type="submit" id="btn-submit-marca" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-3 rounded-xl transition text-sm">
+              Guardar Logo de Marca
+            </button>
+            <button type="button" id="btn-cancelar-marca" onclick="cancelarEdicionMarca()" class="hidden bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold px-4 py-3 rounded-xl transition text-sm">
+              Cancelar
+            </button>
+          </div>
         </form>
       </div>
 
@@ -277,6 +292,16 @@
 
     const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    // Variables de control para edición
+    let editandoProductoId = null;
+    let productosCache = [];
+
+    let editandoPromoId = null;
+    let promosCache = [];
+
+    let editandoMarcaId = null;
+    let marcasCache = [];
+
     function validarClave(e) {
       e.preventDefault();
       const pass = document.getElementById('input-pass').value;
@@ -306,17 +331,14 @@
       const secPro = document.getElementById('pestana-promos');
       const secMar = document.getElementById('pestana-marcas');
 
-      // Ocultar todas las secciones
       secRep.classList.add('hidden');
       secPro.classList.add('hidden');
       secMar.classList.add('hidden');
 
-      // Estilos base para pestañas inactivas
       btnRep.className = "px-5 py-2.5 font-bold text-xs rounded-t-xl bg-zinc-900 text-zinc-400 hover:text-white transition";
       btnPro.className = "px-5 py-2.5 font-bold text-xs rounded-t-xl bg-zinc-900 text-zinc-400 hover:text-white transition";
       btnMar.className = "px-5 py-2.5 font-bold text-xs rounded-t-xl bg-zinc-900 text-zinc-400 hover:text-white transition";
 
-      // Activar sección seleccionada
       if (pestana === 'repuestos') {
         secRep.classList.remove('hidden');
         btnRep.className = "px-5 py-2.5 font-bold text-xs rounded-t-xl bg-zinc-800 text-white border-t border-x border-zinc-700";
@@ -333,51 +355,104 @@
     // ==========================================
     // SECCIÓN REPUESTOS (SUPABASE)
     // ==========================================
+    function editarRepuestoAdmin(id) {
+      const p = productosCache.find(item => item.id === id);
+      if (!p) return;
+
+      editandoProductoId = id;
+      document.getElementById('p-nombre').value = p.nombre || '';
+      document.getElementById('p-codigo').value = p.codigo || '';
+      document.getElementById('p-marca').value = p.marca || 'VW';
+      document.getElementById('p-categoria').value = p.categoria || 'Motor';
+      document.getElementById('p-compatibilidad').value = p.compatibilidad || '';
+
+      const fileInput = document.getElementById('p-file');
+      fileInput.required = false;
+      fileInput.value = '';
+      document.getElementById('label-p-file').innerText = 'Foto del Repuesto (Opcional: deja vacío para mantener la actual)';
+
+      document.getElementById('titulo-form-producto').innerHTML = `<i class="fa-solid fa-pen-to-square text-yellow-500"></i> Editar Repuesto`;
+      const btnSubmit = document.getElementById('btn-submit-producto');
+      btnSubmit.innerText = 'Guardar Cambios';
+      btnSubmit.className = 'flex-1 bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-3 rounded-xl transition text-sm';
+      document.getElementById('btn-cancelar-producto').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicionProducto() {
+      editandoProductoId = null;
+      document.getElementById('form-nuevo-producto').reset();
+
+      document.getElementById('p-file').required = true;
+      document.getElementById('label-p-file').innerText = 'Foto del Repuesto *';
+
+      document.getElementById('titulo-form-producto').innerHTML = `<i class="fa-solid fa-plus text-green-500"></i> Agregar Nuevo Repuesto`;
+      const btnSubmit = document.getElementById('btn-submit-producto');
+      btnSubmit.innerText = 'Guardar Repuesto';
+      btnSubmit.className = 'flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition text-sm';
+      document.getElementById('btn-cancelar-producto').classList.add('hidden');
+    }
+
     async function guardarNuevoProducto(e) {
       e.preventDefault();
       const fileInput = document.getElementById('p-file');
       const file = fileInput.files[0];
 
-      if (!file) {
+      if (!editandoProductoId && !file) {
         alert("Por favor selecciona una foto para el repuesto.");
         return;
       }
 
       try {
-        const nombreArchivo = `repuesto_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-        const { data: imgData, error: imgError } = await _supabase.storage
-          .from('imagenes')
-          .upload(nombreArchivo, file);
-
-        if (imgError) throw imgError;
-
-        const { data: urlData } = _supabase.storage
-          .from('imagenes')
-          .getPublicUrl(nombreArchivo);
-
-        const urlImagen = urlData.publicUrl;
-
-        const nuevo = {
+        const datos = {
           nombre: document.getElementById('p-nombre').value,
           codigo: document.getElementById('p-codigo').value,
           marca: document.getElementById('p-marca').value,
           categoria: document.getElementById('p-categoria').value,
-          compatibilidad: document.getElementById('p-compatibilidad').value,
-          imagen: urlImagen
+          compatibilidad: document.getElementById('p-compatibilidad').value
         };
 
-        const { error: dbError } = await _supabase
-          .from('productos')
-          .insert([nuevo]);
+        if (file) {
+          const nombreArchivo = `repuesto_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+          const { error: imgError } = await _supabase.storage
+            .from('imagenes')
+            .upload(nombreArchivo, file);
 
-        if (dbError) throw dbError;
+          if (imgError) throw imgError;
 
-        document.getElementById('form-nuevo-producto').reset();
-        await renderizarTablaAdmin();
-        alert("¡Repuesto agregado con éxito a la nube!");
+          const { data: urlData } = _supabase.storage
+            .from('imagenes')
+            .getPublicUrl(nombreArchivo);
+
+          datos.imagen = urlData.publicUrl;
+        }
+
+        if (editandoProductoId) {
+          const { error: dbError } = await _supabase
+            .from('productos')
+            .update(datos)
+            .eq('id', editandoProductoId);
+
+          if (dbError) throw dbError;
+
+          cancelarEdicionProducto();
+          await renderizarTablaAdmin();
+          alert("¡Repuesto actualizado con éxito!");
+        } else {
+          const { error: dbError } = await _supabase
+            .from('productos')
+            .insert([datos]);
+
+          if (dbError) throw dbError;
+
+          document.getElementById('form-nuevo-producto').reset();
+          await renderizarTablaAdmin();
+          alert("¡Repuesto agregado con éxito a la nube!");
+        }
       } catch (err) {
         console.error('Error al guardar repuesto:', err);
-        alert('Hubo un error al subir el repuesto. Inténtalo de nuevo.');
+        alert('Hubo un error al guardar el repuesto. Inténtalo de nuevo.');
       }
     }
 
@@ -390,6 +465,7 @@
             .eq('id', id);
 
           if (error) throw error;
+          if (editandoProductoId === id) cancelarEdicionProducto();
           await renderizarTablaAdmin();
         } catch (err) {
           console.error('Error al eliminar repuesto:', err);
@@ -410,16 +486,18 @@
 
         if (error) throw error;
 
-        if (contador) contador.innerText = `${prods ? prods.length : 0} Repuestos`;
+        productosCache = prods || [];
+
+        if (contador) contador.innerText = `${productosCache.length} Repuestos`;
         if (!contenedor) return;
 
         contenedor.innerHTML = '';
-        if (!prods || prods.length === 0) {
+        if (productosCache.length === 0) {
           contenedor.innerHTML = `<p class="text-zinc-500 text-xs text-center py-8">No hay repuestos registrados en la nube.</p>`;
           return;
         }
 
-        prods.forEach(p => {
+        productosCache.forEach(p => {
           contenedor.innerHTML += `
             <div class="flex items-center justify-between bg-black border border-zinc-800 p-3 rounded-xl gap-4">
               <img src="${p.imagen}" alt="${p.nombre}" class="w-12 h-12 rounded-lg object-cover bg-zinc-900 border border-zinc-800 shrink-0">
@@ -428,9 +506,14 @@
                 <h4 class="font-bold text-white text-xs truncate mt-1">${p.nombre}</h4>
                 <p class="text-zinc-500 text-[11px] truncate">${p.compatibilidad || ''}</p>
               </div>
-              <button onclick="eliminarRepuestoAdmin(${p.id})" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs shrink-0">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="editarRepuestoAdmin(${p.id})" title="Editar repuesto" class="bg-yellow-950/60 hover:bg-yellow-900 text-yellow-400 border border-yellow-800/50 p-2.5 rounded-lg transition text-xs">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="eliminarRepuestoAdmin(${p.id})" title="Eliminar repuesto" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
           `;
         });
@@ -442,50 +525,98 @@
     // ==========================================
     // SECCIÓN PROMOCIONES (SUPABASE)
     // ==========================================
+    function editarPromoAdmin(id) {
+      const p = promosCache.find(item => item.id === id);
+      if (!p) return;
+
+      editandoPromoId = id;
+      document.getElementById('promo-tag').value = p.tag || '';
+      document.getElementById('promo-titulo').value = p.titulo || '';
+      document.getElementById('promo-descripcion').value = p.descripcion || '';
+      document.getElementById('promo-boton').value = p.boton || '';
+
+      const fileInput = document.getElementById('promo-file');
+      fileInput.required = false;
+      fileInput.value = '';
+      document.getElementById('label-promo-file').innerText = 'Imagen de Fondo (Opcional: deja vacío para mantener la actual)';
+
+      document.getElementById('titulo-form-promo').innerHTML = `<i class="fa-solid fa-pen-to-square text-yellow-500"></i> Editar Banner`;
+      document.getElementById('btn-submit-promo').innerText = 'Guardar Cambios';
+      document.getElementById('btn-cancelar-promo').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicionPromo() {
+      editandoPromoId = null;
+      document.getElementById('form-nueva-promo').reset();
+
+      document.getElementById('promo-file').required = true;
+      document.getElementById('label-promo-file').innerText = 'Imagen de Fondo *';
+
+      document.getElementById('titulo-form-promo').innerHTML = `<i class="fa-solid fa-plus"></i> Nueva Promo para Carrusel`;
+      document.getElementById('btn-submit-promo').innerText = 'Guardar Promo en Carrusel';
+      document.getElementById('btn-cancelar-promo').classList.add('hidden');
+    }
+
     async function guardarNuevaPromo(e) {
       e.preventDefault();
       const fileInput = document.getElementById('promo-file');
       const file = fileInput.files[0];
 
-      if (!file) {
+      if (!editandoPromoId && !file) {
         alert("Por favor selecciona una imagen de fondo.");
         return;
       }
 
       try {
-        const nombreArchivo = `promo_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-        const { data: imgData, error: imgError } = await _supabase.storage
-          .from('imagenes')
-          .upload(nombreArchivo, file);
-
-        if (imgError) throw imgError;
-
-        const { data: urlData } = _supabase.storage
-          .from('imagenes')
-          .getPublicUrl(nombreArchivo);
-
-        const urlImagen = urlData.publicUrl;
-
-        const nueva = {
+        const datos = {
           tag: document.getElementById('promo-tag').value,
           titulo: document.getElementById('promo-titulo').value,
           descripcion: document.getElementById('promo-descripcion').value,
-          boton: document.getElementById('promo-boton').value,
-          imagen: urlImagen
+          boton: document.getElementById('promo-boton').value
         };
 
-        const { error: dbError } = await _supabase
-          .from('promociones')
-          .insert([nueva]);
+        if (file) {
+          const nombreArchivo = `promo_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+          const { error: imgError } = await _supabase.storage
+            .from('imagenes')
+            .upload(nombreArchivo, file);
 
-        if (dbError) throw dbError;
+          if (imgError) throw imgError;
 
-        document.getElementById('form-nueva-promo').reset();
-        await renderizarTablaPromos();
-        alert("¡Promoción agregada al carrusel con éxito!");
+          const { data: urlData } = _supabase.storage
+            .from('imagenes')
+            .getPublicUrl(nombreArchivo);
+
+          datos.imagen = urlData.publicUrl;
+        }
+
+        if (editandoPromoId) {
+          const { error: dbError } = await _supabase
+            .from('promociones')
+            .update(datos)
+            .eq('id', editandoPromoId);
+
+          if (dbError) throw dbError;
+
+          cancelarEdicionPromo();
+          await renderizarTablaPromos();
+          alert("¡Promoción actualizada con éxito!");
+        } else {
+          const { error: dbError } = await _supabase
+            .from('promociones')
+            .insert([datos]);
+
+          if (dbError) throw dbError;
+
+          document.getElementById('form-nueva-promo').reset();
+          await renderizarTablaPromos();
+          alert("¡Promoción agregada al carrusel con éxito!");
+        }
       } catch (err) {
         console.error('Error al guardar promoción:', err);
-        alert('Hubo un error al subir la promoción.');
+        alert('Hubo un error al guardar la promoción.');
       }
     }
 
@@ -498,6 +629,7 @@
             .eq('id', id);
 
           if (error) throw error;
+          if (editandoPromoId === id) cancelarEdicionPromo();
           await renderizarTablaPromos();
         } catch (err) {
           console.error('Error al eliminar promoción:', err);
@@ -518,16 +650,18 @@
 
         if (error) throw error;
 
-        if (contador) contador.innerText = `${promos ? promos.length : 0} Promos`;
+        promosCache = promos || [];
+
+        if (contador) contador.innerText = `${promosCache.length} Promos`;
         if (!contenedor) return;
 
         contenedor.innerHTML = '';
-        if (!promos || promos.length === 0) {
+        if (promosCache.length === 0) {
           contenedor.innerHTML = `<p class="text-zinc-500 text-xs text-center py-8">No hay promociones registradas para el carrusel.</p>`;
           return;
         }
 
-        promos.forEach(p => {
+        promosCache.forEach(p => {
           contenedor.innerHTML += `
             <div class="relative bg-black border border-zinc-800 rounded-xl overflow-hidden p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div class="flex items-center gap-4 flex-1 min-w-0">
@@ -538,9 +672,14 @@
                   <p class="text-zinc-400 text-xs truncate">${p.descripcion || ''}</p>
                 </div>
               </div>
-              <button onclick="eliminarPromoAdmin(${p.id})" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs shrink-0 self-end sm:self-center">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <button onclick="editarPromoAdmin(${p.id})" title="Editar banner" class="bg-yellow-950/60 hover:bg-yellow-900 text-yellow-400 border border-yellow-800/50 p-2.5 rounded-lg transition text-xs">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="eliminarPromoAdmin(${p.id})" title="Eliminar banner" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
           `;
         });
@@ -552,47 +691,92 @@
     // ==========================================
     // SECCIÓN LOGOS DE MARCAS (SUPABASE)
     // ==========================================
+    function editarMarcaAdmin(id) {
+      const m = marcasCache.find(item => item.id === id);
+      if (!m) return;
+
+      editandoMarcaId = id;
+      document.getElementById('marca-nombre').value = m.nombre || '';
+
+      const fileInput = document.getElementById('marca-file');
+      fileInput.required = false;
+      fileInput.value = '';
+      document.getElementById('label-marca-file').innerText = 'Logo / Imagen (Opcional: deja vacío para mantener el actual)';
+
+      document.getElementById('titulo-form-marca').innerHTML = `<i class="fa-solid fa-pen-to-square text-yellow-500"></i> Editar Marca`;
+      document.getElementById('btn-submit-marca').innerText = 'Guardar Cambios';
+      document.getElementById('btn-cancelar-marca').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicionMarca() {
+      editandoMarcaId = null;
+      document.getElementById('form-nueva-marca').reset();
+
+      document.getElementById('marca-file').required = true;
+      document.getElementById('label-marca-file').innerText = 'Logo / Imagen *';
+
+      document.getElementById('titulo-form-marca').innerHTML = `<i class="fa-solid fa-plus"></i> Nueva Marca / Logo`;
+      document.getElementById('btn-submit-marca').innerText = 'Guardar Logo de Marca';
+      document.getElementById('btn-cancelar-marca').classList.add('hidden');
+    }
+
     async function guardarNuevaMarca(e) {
       e.preventDefault();
       const fileInput = document.getElementById('marca-file');
       const file = fileInput.files[0];
 
-      if (!file) {
+      if (!editandoMarcaId && !file) {
         alert("Por favor selecciona una imagen para la marca.");
         return;
       }
 
       try {
-        const nombreArchivo = `marca_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-        const { data: imgData, error: imgError } = await _supabase.storage
-          .from('imagenes')
-          .upload(nombreArchivo, file);
-
-        if (imgError) throw imgError;
-
-        const { data: urlData } = _supabase.storage
-          .from('imagenes')
-          .getPublicUrl(nombreArchivo);
-
-        const urlImagen = urlData.publicUrl;
-
-        const nueva = {
-          nombre: document.getElementById('marca-nombre').value,
-          imagen: urlImagen
+        const datos = {
+          nombre: document.getElementById('marca-nombre').value
         };
 
-        const { error: dbError } = await _supabase
-          .from('marcas')
-          .insert([nueva]);
+        if (file) {
+          const nombreArchivo = `marca_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+          const { error: imgError } = await _supabase.storage
+            .from('imagenes')
+            .upload(nombreArchivo, file);
 
-        if (dbError) throw dbError;
+          if (imgError) throw imgError;
 
-        document.getElementById('form-nueva-marca').reset();
-        await renderizarTablaMarcas();
-        alert("¡Logo de marca agregado con éxito!");
+          const { data: urlData } = _supabase.storage
+            .from('imagenes')
+            .getPublicUrl(nombreArchivo);
+
+          datos.imagen = urlData.publicUrl;
+        }
+
+        if (editandoMarcaId) {
+          const { error: dbError } = await _supabase
+            .from('marcas')
+            .update(datos)
+            .eq('id', editandoMarcaId);
+
+          if (dbError) throw dbError;
+
+          cancelarEdicionMarca();
+          await renderizarTablaMarcas();
+          alert("¡Logo de marca actualizado con éxito!");
+        } else {
+          const { error: dbError } = await _supabase
+            .from('marcas')
+            .insert([datos]);
+
+          if (dbError) throw dbError;
+
+          document.getElementById('form-nueva-marca').reset();
+          await renderizarTablaMarcas();
+          alert("¡Logo de marca agregado con éxito!");
+        }
       } catch (err) {
         console.error('Error al guardar marca:', err);
-        alert('Hubo un error al subir el logo de la marca.');
+        alert('Hubo un error al guardar el logo de la marca.');
       }
     }
 
@@ -605,6 +789,7 @@
             .eq('id', id);
 
           if (error) throw error;
+          if (editandoMarcaId === id) cancelarEdicionMarca();
           await renderizarTablaMarcas();
         } catch (err) {
           console.error('Error al eliminar marca:', err);
@@ -625,25 +810,32 @@
 
         if (error) throw error;
 
-        if (contador) contador.innerText = `${marcas ? marcas.length : 0} Marcas`;
+        marcasCache = marcas || [];
+
+        if (contador) contador.innerText = `${marcasCache.length} Marcas`;
         if (!contenedor) return;
 
         contenedor.innerHTML = '';
-        if (!marcas || marcas.length === 0) {
+        if (marcasCache.length === 0) {
           contenedor.innerHTML = `<p class="text-zinc-500 text-xs text-center py-8 col-span-full">No hay marcas registradas en la nube.</p>`;
           return;
         }
 
-        marcas.forEach(m => {
+        marcasCache.forEach(m => {
           contenedor.innerHTML += `
-            <div class="bg-black border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-3">
+            <div class="bg-black border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
                 <img src="${m.imagen}" alt="${m.nombre}" class="w-10 h-10 object-contain bg-zinc-900 border border-zinc-800 rounded-lg p-1 shrink-0">
                 <h4 class="font-bold text-white text-xs truncate">${m.nombre}</h4>
               </div>
-              <button onclick="eliminarMarcaAdmin(${m.id})" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs shrink-0">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="editarMarcaAdmin(${m.id})" title="Editar marca" class="bg-yellow-950/60 hover:bg-yellow-900 text-yellow-400 border border-yellow-800/50 p-2 rounded-lg transition text-xs">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="eliminarMarcaAdmin(${m.id})" title="Eliminar marca" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2 rounded-lg transition text-xs">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
           `;
         });
