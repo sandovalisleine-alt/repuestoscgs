@@ -150,6 +150,18 @@
           <span id="cant-productos" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-3 py-1 rounded-lg">0 Repuestos</span>
         </div>
 
+        <!-- Buscador de Repuestos -->
+        <div class="relative mb-4">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <input 
+            type="text" 
+            id="buscador-repuestos" 
+            oninput="filtrarRepuestosAdmin()" 
+            placeholder="Buscar por nombre, código OEM, marca, categoría o compatibilidad..." 
+            class="w-full pl-9 pr-4 py-2.5 bg-black border border-zinc-700 rounded-xl text-white text-xs focus:outline-none focus:border-green-500 transition"
+          >
+        </div>
+
         <div id="tabla-admin" class="space-y-3 max-h-[600px] overflow-y-auto pr-1">
           <!-- Carga dinámicamente -->
         </div>
@@ -473,11 +485,7 @@
         }
       }
     }
-
-    async function renderizarTablaAdmin() {
-      const contenedor = document.getElementById('tabla-admin');
-      const contador = document.getElementById('cant-productos');
-
+async function renderizarTablaAdmin() {
       try {
         const { data: prods, error } = await _supabase
           .from('productos')
@@ -487,41 +495,71 @@
         if (error) throw error;
 
         productosCache = prods || [];
-
-        if (contador) contador.innerText = `${productosCache.length} Repuestos`;
-        if (!contenedor) return;
-
-        contenedor.innerHTML = '';
-        if (productosCache.length === 0) {
-          contenedor.innerHTML = `<p class="text-zinc-500 text-xs text-center py-8">No hay repuestos registrados en la nube.</p>`;
-          return;
-        }
-
-        productosCache.forEach(p => {
-          contenedor.innerHTML += `
-            <div class="flex items-center justify-between bg-black border border-zinc-800 p-3 rounded-xl gap-4">
-              <img src="${p.imagen}" alt="${p.nombre}" class="w-12 h-12 rounded-lg object-cover bg-zinc-900 border border-zinc-800 shrink-0">
-              <div class="flex-1 min-w-0">
-                <span class="text-[10px] font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">${p.codigo} | ${p.marca} | ${p.categoria}</span>
-                <h4 class="font-bold text-white text-xs truncate mt-1">${p.nombre}</h4>
-                <p class="text-zinc-500 text-[11px] truncate">${p.compatibilidad || ''}</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="editarRepuestoAdmin(${p.id})" title="Editar repuesto" class="bg-yellow-950/60 hover:bg-yellow-900 text-yellow-400 border border-yellow-800/50 p-2.5 rounded-lg transition text-xs">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-                <button onclick="eliminarRepuestoAdmin(${p.id})" title="Eliminar repuesto" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </div>
-            </div>
-          `;
-        });
+        filtrarRepuestosAdmin();
       } catch (err) {
         console.error('Error al renderizar repuestos:', err);
       }
     }
 
+    function filtrarRepuestosAdmin() {
+      const contenedor = document.getElementById('tabla-admin');
+      const contador = document.getElementById('cant-productos');
+      const inputBuscador = document.getElementById('buscador-repuestos');
+      const texto = (inputBuscador ? inputBuscador.value : '').toLowerCase().trim();
+
+      const filtrados = productosCache.filter(p => {
+        if (!texto) return true;
+        const nombre = (p.nombre || '').toLowerCase();
+        const codigo = (p.codigo || '').toLowerCase();
+        const marca = (p.marca || '').toLowerCase();
+        const categoria = (p.categoria || '').toLowerCase();
+        const compatibilidad = (p.compatibilidad || '').toLowerCase();
+        return nombre.includes(texto) ||
+               codigo.includes(texto) ||
+               marca.includes(texto) ||
+               categoria.includes(texto) ||
+               compatibilidad.includes(texto);
+      });
+
+      if (contador) {
+        contador.innerText = texto
+          ? `${filtrados.length} de ${productosCache.length} Repuestos`
+          : `${productosCache.length} Repuestos`;
+      }
+      if (!contenedor) return;
+
+      contenedor.innerHTML = '';
+      if (productosCache.length === 0) {
+        contenedor.innerHTML = `<p class="text-zinc-500 text-xs text-center py-8">No hay repuestos registrados en la nube.</p>`;
+        return;
+      }
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `<p class="text-zinc-500 text-xs text-center py-8">No se encontraron repuestos para "${texto}".</p>`;
+        return;
+      }
+
+      filtrados.forEach(p => {
+        contenedor.innerHTML += `
+          <div class="flex items-center justify-between bg-black border border-zinc-800 p-3 rounded-xl gap-4">
+            <img src="${p.imagen}" alt="${p.nombre}" class="w-12 h-12 rounded-lg object-cover bg-zinc-900 border border-zinc-800 shrink-0">
+            <div class="flex-1 min-w-0">
+              <span class="text-[10px] font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">${p.codigo} | ${p.marca} | ${p.categoria}</span>
+              <h4 class="font-bold text-white text-xs truncate mt-1">${p.nombre}</h4>
+              <p class="text-zinc-500 text-[11px] truncate">${p.compatibilidad || ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="editarRepuestoAdmin(${p.id})" title="Editar repuesto" class="bg-yellow-950/60 hover:bg-yellow-900 text-yellow-400 border border-yellow-800/50 p-2.5 rounded-lg transition text-xs">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button onclick="eliminarRepuestoAdmin(${p.id})" title="Eliminar repuesto" class="bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/50 p-2.5 rounded-lg transition text-xs">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+   
     // ==========================================
     // SECCIÓN PROMOCIONES (SUPABASE)
     // ==========================================
